@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физика — Тест: Колебания и звук</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a0f;
+    --bg2: #0a1520;
+    --bg3: #0f1e2e;
+    --cyan: #00f5ff;
+    --cyan2: #00bcd4;
+    --green: #00ff88;
+    --red: #ff2244;
+    --yellow: #ffcc00;
+    --text: #c8e8f0;
+    --text2: #6a9ab0;
+    --border: #1a3a50;
+    --neon-glow: 0 0 8px #00f5ff, 0 0 20px #00f5ff44, 0 0 40px #00f5ff22;
+    --neon-glow-green: 0 0 8px #00ff88, 0 0 20px #00ff8844;
+    --neon-btn: 0 0 10px #00f5ff, 0 0 30px #00f5ff66, 0 0 60px #00f5ff33;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 20%, rgba(0,245,255,0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(0,255,136,0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgPulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.05); opacity: 1; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  .logo {
+    text-align: center;
+    padding: 30px 0 10px;
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(13px, 2.5vw, 18px);
+    letter-spacing: 6px;
+    color: var(--cyan);
+    text-shadow: var(--neon-glow);
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 3px;
+    margin-bottom: 30px;
+  }
+
+  .card {
+    background: linear-gradient(135deg, var(--bg2) 0%, var(--bg3) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 36px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* === DISCLAIMER === */
+  .disclaimer-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(16px, 3vw, 22px);
+    color: var(--cyan);
+    text-shadow: var(--neon-glow);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+
+  .disclaimer-block {
+    background: rgba(255,34,68,0.05);
+    border: 1px solid rgba(255,34,68,0.3);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+
+  .disclaimer-block.info {
+    background: rgba(0,245,255,0.04);
+    border-color: rgba(0,245,255,0.2);
+  }
+
+  .disclaimer-block p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .warn-icon { color: var(--red); font-size: 18px; margin-right: 6px; }
+  .info-icon { color: var(--cyan); font-size: 16px; margin-right: 6px; }
+
+  .disclaimer-block p strong { color: var(--red); }
+  .disclaimer-block.info p strong { color: var(--cyan); }
+
+  /* === FORM === */
+  .form-group { margin-bottom: 20px; }
+
+  label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--text2);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: rgba(0,245,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    caret-color: var(--cyan);
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(0,245,255,0.15), var(--neon-glow);
+  }
+
+  .select-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .select-group { }
+
+  .option-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    background: rgba(0,245,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 18px;
+    color: var(--text2);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .opt-btn:hover { border-color: var(--cyan2); color: var(--text); }
+
+  .opt-btn.selected {
+    background: rgba(0,245,255,0.12);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: var(--neon-glow);
+  }
+
+  /* === BUTTONS === */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 32px;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .btn-primary {
+    background: rgba(0,245,255,0.08);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+  }
+
+  .btn-primary:hover {
+    background: rgba(0,245,255,0.15);
+    box-shadow: var(--neon-btn);
+  }
+
+  .btn-primary.neon-active {
+    background: rgba(0,245,255,0.18);
+    box-shadow: var(--neon-btn);
+    animation: btnPulse 1.5s ease-in-out infinite;
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: var(--neon-btn); }
+    50% { box-shadow: 0 0 16px #00f5ff, 0 0 50px #00f5ff88, 0 0 90px #00f5ff44; }
+  }
+
+  .btn-danger {
+    background: rgba(255,34,68,0.08);
+    border: 1px solid var(--red);
+    color: var(--red);
+  }
+
+  /* === QUIZ HEADER === */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .q-counter {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+    letter-spacing: 2px;
+  }
+
+  .q-counter span { color: var(--cyan); font-size: 18px; font-weight: bold; }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    color: var(--green);
+    text-shadow: var(--neon-glow-green);
+  }
+
+  .timer-box.warning {
+    color: var(--yellow);
+    text-shadow: 0 0 8px #ffcc00, 0 0 20px #ffcc0044;
+    animation: timerWarn 0.5s ease-in-out infinite alternate;
+  }
+
+  .timer-box.danger {
+    color: var(--red);
+    text-shadow: 0 0 8px var(--red), 0 0 20px rgba(255,34,68,0.4);
+    animation: timerWarn 0.3s ease-in-out infinite alternate;
+  }
+
+  @keyframes timerWarn {
+    from { opacity: 1; } to { opacity: 0.6; }
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan2), var(--cyan));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .q-type-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .badge-theory {
+    background: rgba(0,245,255,0.1);
+    border: 1px solid rgba(0,245,255,0.3);
+    color: var(--cyan);
+  }
+
+  .badge-calc {
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.3);
+    color: var(--green);
+  }
+
+  .q-text {
+    font-size: clamp(15px, 2.5vw, 18px);
+    line-height: 1.7;
+    margin-bottom: 22px;
+    color: var(--text);
+  }
+
+  /* === OPTIONS === */
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-item {
+    background: rgba(0,245,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 18px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1.5;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--text2);
+  }
+
+  .option-item:hover {
+    border-color: rgba(0,245,255,0.4);
+    color: var(--text);
+    background: rgba(0,245,255,0.06);
+  }
+
+  .option-item.selected {
+    background: rgba(0,245,255,0.1);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,245,255,0.2), inset 0 0 20px rgba(0,245,255,0.05);
+    text-shadow: 0 0 10px rgba(0,245,255,0.5);
+  }
+
+  .opt-letter {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    min-width: 22px;
+    height: 22px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    opacity: 0.7;
+  }
+
+  /* === CALC INPUT === */
+  .calc-hint {
+    background: rgba(0,255,136,0.04);
+    border: 1px solid rgba(0,255,136,0.15);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: rgba(0,255,136,0.7);
+  }
+
+  .answer-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input[type="number"], input.calc-input {
+    background: rgba(0,255,136,0.04);
+    border: 1px solid rgba(0,255,136,0.25);
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 22px;
+    outline: none;
+    width: 160px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    caret-color: var(--green);
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  input[type="number"]:focus, input.calc-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(0,255,136,0.15), var(--neon-glow-green);
+  }
+
+  .unit-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  /* === ANTICHEAT OVERLAY === */
+  #anticheat-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,10,15,0.97);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+
+  #anticheat-overlay.show { display: flex; }
+
+  .ac-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(20px, 4vw, 32px);
+    color: var(--red);
+    text-shadow: 0 0 20px var(--red);
+    letter-spacing: 3px;
+  }
+
+  .ac-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    color: var(--text2);
+    max-width: 400px;
+  }
+
+  /* === RESULTS === */
+  .results-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .results-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 3.5vw, 26px);
+    color: var(--cyan);
+    text-shadow: var(--neon-glow);
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+  }
+
+  .score-display {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(40px, 8vw, 64px);
+    color: var(--green);
+    text-shadow: var(--neon-glow-green);
+    line-height: 1;
+    margin: 16px 0;
+  }
+
+  .score-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+    letter-spacing: 2px;
+  }
+
+  .result-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .result-info-item {
+    background: rgba(0,245,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .result-info-item .rii-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .result-info-item .rii-val {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .send-status {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+    letter-spacing: 1px;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  .send-status.ok { color: var(--green); }
+  .send-status.err { color: var(--red); }
+
+  /* Scan line effect */
+  @keyframes scanline {
+    0% { top: -10px; }
+    100% { top: 110%; }
+  }
+
+  .scanline-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 999;
+  }
+
+  .scanline {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: rgba(0,245,255,0.03);
+    animation: scanline 8s linear infinite;
+  }
+
+  /* fade in */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 500px) {
+    .select-grid { grid-template-columns: 1fr; }
+    .result-info-grid { grid-template-columns: 1fr; }
+    .answer-input-wrap { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scanline-wrap"><div class="scanline"></div></div>
+
+<!-- ANTICHEAT OVERLAY -->
+<div id="anticheat-overlay">
+  <div class="ac-title">⚠ ТЕСТ ЗАВЕРШЁН</div>
+  <div class="ac-sub">Обнаружен выход с вкладки или сворачивание окна.<br>Попытка зафиксирована и отправлена.</div>
+</div>
+
+<div class="container">
+  <div class="logo">Физика — 9 класс</div>
+  <div class="subtitle">Свободные и вынужденные колебания, резонанс. 
+    Звук, характеристики звука, акустический резонанс, эхо</div>
+
+  <!-- ====== SCREEN 1: DISCLAIMER ====== -->
+  <div id="screen-disclaimer" class="screen active">
+    <div class="card fade-in">
+      <div class="disclaimer-title">📋 Инструкция и условия</div>
+
+      <div class="disclaimer-block">
+        <p><span class="warn-icon">⚡</span><strong>АНТИЧИТ:</strong> Если вы свернёте окно, переключитесь на другую вкладку или приложение — тест <strong>немедленно завершится</strong> как использованная попытка и результат будет отправлен учителю.</p>
+      </div>
+
+      <div class="disclaimer-block info">
+        <p><span class="info-icon">⏱</span><strong>Таймер:</strong> На каждый вопрос даётся <strong>90 секунд</strong>. По истечении времени ответ засчитывается автоматически и тест переходит к следующему вопросу.</p>
+      </div>
+
+      <div class="disclaimer-block info">
+        <p><span class="info-icon">📝</span><strong>Структура теста:</strong> 10 вопросов — 6 теоретических (выбор варианта) и 4 расчётных (ввод целого числа). Кнопка «Назад» отсутствует. Подсказки о правильности ответов не даются.</p>
+      </div>
+
+      <div class="disclaimer-block info">
+        <p><span class="info-icon">📤</span><strong>Результаты:</strong> По завершении теста результаты автоматически отправляются учителю. Повторная попытка фиксируется отдельно.</p>
+      </div>
+
+      <button class="btn btn-primary" onclick="showRegistration()">Продолжить →</button>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN 2: REGISTRATION ====== -->
+  <div id="screen-reg" class="screen">
+    <div class="card fade-in">
+      <div class="disclaimer-title" style="font-size:18px;margin-bottom:22px;">Регистрация</div>
+
+      <div class="form-group">
+        <label>Фамилия и Имя</label>
+        <input type="text" id="inp-name" placeholder=" " autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="select-grid">
+        <div class="form-group select-group">
+          <label>Класс</label>
+          <div class="option-row" id="class-row">
+            <button class="opt-btn" onclick="selectOpt('class','9Б')">9Б</button>
+            <button class="opt-btn" onclick="selectOpt('class','9В')">9В</button>
+            <button class="opt-btn" onclick="selectOpt('class','9Е')">9Е</button>
+            <button class="opt-btn" onclick="selectOpt('class','9Ж')">9Ж</button>
+            <button class="opt-btn" onclick="selectOpt('class','9З')">9З</button>
+            <button class="opt-btn" onclick="selectOpt('class','9И')">9И</button>
+          </div>
+        </div>
+        <div class="form-group select-group">
+          <label>Вариант</label>
+          <div class="option-row" id="variant-row">
+            <button class="opt-btn" onclick="selectOpt('variant','1')">Вариант 1</button>
+            <button class="opt-btn" onclick="selectOpt('variant','2')">Вариант 2</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="start-btn" onclick="startTest()" disabled>Начать тест →</button>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN 3: QUIZ ====== -->
+  <div id="screen-quiz" class="screen">
+    <div class="card fade-in" id="quiz-card">
+      <div class="quiz-header">
+        <div class="q-counter">Вопрос <span id="q-num">1</span> / 10</div>
+        <div class="timer-box" id="timer-box">
+          <span>⏱</span><span id="timer-val">1:30</span>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+
+      <div id="q-type-badge" class="q-type-badge badge-theory">Теория</div>
+      <div class="q-text" id="q-text"></div>
+
+      <div id="options-container"></div>
+
+      <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Следующий вопрос →</button>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN 4: RESULTS ====== -->
+  <div id="screen-results" class="screen">
+    <div class="card fade-in">
+      <div class="results-header">
+        <div class="results-title">РЕЗУЛЬТАТЫ ТЕСТА</div>
+        <div class="score-display" id="score-display">0/10</div>
+        <div class="score-label" id="score-percent">0 БАЛЛОВ</div>
+      </div>
+
+      <div class="result-info-grid">
+        <div class="result-info-item">
+          <div class="rii-label">Ученик</div>
+          <div class="rii-val" id="res-name">—</div>
+        </div>
+        <div class="result-info-item">
+          <div class="rii-label">Класс</div>
+          <div class="rii-val" id="res-class">—</div>
+        </div>
+        <div class="result-info-item">
+          <div class="rii-label">Вариант</div>
+          <div class="rii-val" id="res-variant">—</div>
+        </div>
+        <div class="result-info-item">
+          <div class="rii-label">Попытка</div>
+          <div class="rii-val" id="res-attempt">—</div>
+        </div>
+      </div>
+
+      <div class="send-status" id="send-status">Отправка результатов...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnXoABdYZJ9s6LKn61d9YrrmWllmX97QSSfjJyzhSBDl7lcNdjQYtsPnkyRBcf__KcQw/exec'; // ← Замените
+const TIME_PER_Q = 90; // seconds
+
+// ============================================================
+// QUESTIONS BANK
+// ============================================================
+// v1 = variant 1, v2 = variant 2
+// type: 'theory' | 'calc'
+// correct: index (0-based) for theory, number for calc
+
+const QUESTIONS = {
+  1: [ // Variant 1
+    // --- 6 theoretical ---
+    {
+      type: 'theory',
+      text: 'Что называют свободными колебаниями?',
+      options: [
+        'Колебания, совершаемые системой под действием периодической внешней силы',
+        'Колебания, возникающие в системе без внешнего воздействия после выведения из положения равновесия',
+        'Колебания с постоянно нарастающей амплитудой',
+        'Колебания, частота которых равна нулю'
+      ],
+      correct: 1
+    },
+    {
+      type: 'theory',
+      text: 'Резонанс — это явление, при котором:',
+      options: [
+        'Амплитуда вынужденных колебаний достигает максимума при совпадении частоты внешней силы с собственной частотой системы',
+        'Колебания системы полностью прекращаются',
+        'Частота свободных колебаний становится равной нулю',
+        'Энергия колебаний полностью переходит в тепло'
+      ],
+      correct: 0
+    },
+    {
+      type: 'theory',
+      text: 'Звук — это:',
+      options: [
+        'Электромагнитные волны с частотой от 20 Гц до 20 000 Гц',
+        'Поперечные механические волны в любой среде',
+        'Продольные механические волны, воспринимаемые ухом человека',
+        'Колебания частиц только в твёрдых телах'
+      ],
+      correct: 2
+    },
+    {
+      type: 'theory',
+      text: 'Высота звука определяется:',
+      options: [
+        'Амплитудой колебаний',
+        'Скоростью распространения звука',
+        'Частотой колебаний',
+        'Плотностью среды'
+      ],
+      correct: 2
+    },
+    {
+      type: 'theory',
+      text: 'Эхо — это:',
+      options: [
+        'Явление интерференции звуковых волн',
+        'Отражение звука от препятствия, воспринимаемое как отдельный звук',
+        'Рассеяние звука в неоднородной среде',
+        'Поглощение звука мягкими материалами'
+      ],
+      correct: 1
+    },
+    {
+      type: 'theory',
+      text: 'Акустический резонанс наблюдается, когда:',
+      options: [
+        'Источник звука движется со скоростью звука',
+        'Частота внешнего звука совпадает с собственной частотой колебаний тела или воздушного столба',
+        'Звук полностью поглощается телом',
+        'Звуковые волны распространяются только в вакууме'
+      ],
+      correct: 1
+    },
+    // --- 4 calc ---
+    {
+      type: 'calc',
+      text: 'Скорость звука в воздухе 340 м/с. Длина воздушного столба в трубе 0,85 м. Найдите собственную частоту (Гц) колебаний воздушного столба. Введите целое число.',
+      unit: 'Гц',
+      // f = 340 / 0.85 = 400
+      correct: 400
+    },
+    {
+      type: 'calc',
+      text: 'Камертон колеблется с угловой частотой ω₀ = 2512 рад/с. Найдите частоту колебаний (Гц). Введите целое число.',
+      unit: 'Гц',
+      // 2512 / 6.2832 ≈ 400
+      correct: 400
+    },
+    {
+      type: 'calc',
+      text: 'Частота звука 680 Гц, скорость звука 340 м/с. Найдите длину волны (в см). Введите целое число.',
+      unit: 'см',
+      // 340/680 = 0.5 м = 50 см
+      correct: 50
+    },
+    {
+      type: 'calc',
+      text: 'Длина волны звука λ = 0,5 м, частота f = 680 Гц. Найдите скорость звука (м/с). Введите целое число.',
+      unit: 'м/с',
+      // 0.5 * 680 = 340
+      correct: 340
+    }
+  ],
+
+  2: [ // Variant 2
+    // --- 6 theoretical ---
+    {
+      type: 'theory',
+      text: 'Вынужденные колебания — это:',
+      options: [
+        'Колебания, возникающие после однократного толчка без внешней силы',
+        'Колебания, которые система совершает под действием периодической внешней силы',
+        'Затухающие колебания в системе с трением',
+        'Колебания с нулевой амплитудой'
+      ],
+      correct: 1
+    },
+    {
+      type: 'theory',
+      text: 'При резонансе амплитуда вынужденных колебаний:',
+      options: [
+        'Становится равной нулю',
+        'Остаётся постоянной независимо от частоты',
+        'Достигает максимального значения',
+        'Уменьшается до минимума'
+      ],
+      correct: 2
+    },
+    {
+      type: 'theory',
+      text: 'Громкость звука определяется:',
+      options: [
+        'Частотой колебаний',
+        'Длиной волны',
+        'Амплитудой колебаний (интенсивностью)',
+        'Скоростью звука'
+      ],
+      correct: 2
+    },
+    {
+      type: 'theory',
+      text: 'Скорость звука в воздухе при нормальных условиях приблизительно равна:',
+      options: [
+        '3 × 10⁸ м/с',
+        '1500 м/с',
+        '340 м/с',
+        '1 м/с'
+      ],
+      correct: 2
+    },
+    {
+      type: 'theory',
+      text: 'Тембр звука определяется:',
+      options: [
+        'Частотой основного тона',
+        'Наличием обертонов и их соотношением с основным тоном',
+        'Амплитудой колебаний',
+        'Скоростью распространения звука'
+      ],
+      correct: 1
+    },
+    {
+      type: 'theory',
+      text: 'Условие возникновения эха:',
+      options: [
+        'Препятствие должно быть прозрачным для звука',
+        'Расстояние до препятствия должно быть не менее 17 м, чтобы отражённый звук воспринимался отдельно',
+        'Звук должен распространяться в вакууме',
+        'Частота звука должна превышать 20 000 Гц'
+      ],
+      correct: 1
+    },
+    // --- 4 calc ---
+    {
+      type: 'calc',
+      text: 'Скорость звука 340 м/с. Длина воздушного столба в трубе 1,7 м. Найдите собственную частоту (Гц) колебаний воздушного столба. Введите целое число.',
+      unit: 'Гц',
+      // 340 / 1.7 = 200
+      correct: 200
+    },
+    {
+      type: 'calc',
+      text: 'Камертон колеблется с угловой частотой ω₀ = 1256 рад/с. Найдите частоту колебаний (Гц). Введите целое число.',
+      unit: 'Гц',
+      // 1256 / 6.2832 ≈ 200
+      correct: 200
+    },
+    {
+      type: 'calc',
+      text: 'Частота звука 1000 Гц, скорость звука 340 м/с. Найдите длину волны (в см). Введите целое число.',
+      unit: 'см',
+      // 340/1000 = 0.34 м = 34 см
+      correct: 34
+    },
+    {
+      type: 'calc',
+      text: 'Длина волны звука λ = 0,34 м, частота f = 1000 Гц. Найдите скорость звука (м/с). Введите целое число.',
+      unit: 'м/с',
+      // 0.34 * 1000 = 340
+      correct: 340
+    }
+  ]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  name: '',
+  cls: '',
+  variant: 0,
+  questions: [],
+  current: 0,
+  answers: [],
+  score: 0,
+  attempt: 1,
+  timerInterval: null,
+  timeLeft: TIME_PER_Q,
+  finished: false,
+  anticheatTriggered: false
+};
+
+const selections = { class: '', variant: '' };
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  el.classList.add('active');
+  el.querySelector('.card')?.classList.remove('fade-in');
+  void el.querySelector('.card')?.offsetWidth;
+  el.querySelector('.card')?.classList.add('fade-in');
+}
+
+function showRegistration() { showScreen('reg'); }
+
+// ============================================================
+// REGISTRATION
+// ============================================================
+function selectOpt(type, val) {
+  selections[type] = val;
+  const rowId = type === 'class' ? 'class-row' : 'variant-row';
+  document.querySelectorAll(`#${rowId} .opt-btn`).forEach(b => {
+    b.classList.toggle('selected', b.textContent.trim() === val || (type==='variant' && b.textContent.includes(val)));
+  });
+  checkStartReady();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const nameInput = document.getElementById('inp-name');
+  nameInput.addEventListener('input', checkStartReady);
+});
+
+function checkStartReady() {
+  const name = document.getElementById('inp-name').value.trim();
+  const ready = name.length > 2 && selections.class && selections.variant;
+  const btn = document.getElementById('start-btn');
+  btn.disabled = !ready;
+  btn.classList.toggle('neon-active', ready);
+}
+
+// ============================================================
+// START TEST
+// ============================================================
+function startTest() {
+  state.name = document.getElementById('inp-name').value.trim();
+  state.cls = selections.class;
+  state.variant = parseInt(selections.variant);
+
+  // Load attempt number from localStorage
+  const key = `attempt_${state.name}_${state.cls}_${state.variant}`;
+  const prev = parseInt(localStorage.getItem(key) || '0');
+  state.attempt = prev + 1;
+  localStorage.setItem(key, state.attempt);
+
+  state.questions = QUESTIONS[state.variant];
+  state.current = 0;
+  state.answers = new Array(10).fill(null);
+  state.score = 0;
+  state.finished = false;
+  state.anticheatTriggered = false;
+
+  showScreen('quiz');
+  renderQuestion();
+  startTimer();
+  setupAnticheat();
+}
+
+// ============================================================
+// ANTICHEAT
+// ============================================================
+function setupAnticheat() {
+  document.addEventListener('visibilitychange', onVisChange);
+  window.addEventListener('blur', onWinBlur);
+}
+
+function removeAnticheat() {
+  document.removeEventListener('visibilitychange', onVisChange);
+  window.removeEventListener('blur', onWinBlur);
+}
+
+function onVisChange() {
+  if (document.hidden && !state.finished) triggerAnticheat();
+}
+
+function onWinBlur() {
+  if (!state.finished) triggerAnticheat();
+}
+
+function triggerAnticheat() {
+  if (state.anticheatTriggered || state.finished) return;
+  state.anticheatTriggered = true;
+  stopTimer();
+  removeAnticheat();
+  document.getElementById('anticheat-overlay').classList.add('show');
+  // Calculate score for answered so far
+  calcScore();
+  setTimeout(() => finishTest(true), 1500);
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer() {
+  state.timeLeft = TIME_PER_Q;
+  updateTimerDisplay();
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      nextQuestion(); // auto advance
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.timeLeft / 60);
+  const s = state.timeLeft % 60;
+  document.getElementById('timer-val').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  const box = document.getElementById('timer-box');
+  box.classList.remove('warning','danger');
+  if (state.timeLeft <= 15) box.classList.add('danger');
+  else if (state.timeLeft <= 30) box.classList.add('warning');
+}
+
+// ============================================================
+// RENDER QUESTION
+// ============================================================
+function renderQuestion() {
+  const qi = state.current;
+  const q = state.questions[qi];
+
+  document.getElementById('q-num').textContent = qi + 1;
+  document.getElementById('progress-fill').style.width = ((qi + 1) / 10 * 100) + '%';
+
+  const badge = document.getElementById('q-type-badge');
+  badge.textContent = q.type === 'theory' ? 'Теория' : 'Расчётная задача';
+  badge.className = 'q-type-badge ' + (q.type === 'theory' ? 'badge-theory' : 'badge-calc');
+
+  document.getElementById('q-text').textContent = q.text;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = true;
+  nextBtn.classList.remove('neon-active');
+  nextBtn.textContent = qi === 9 ? 'Завершить тест →' : 'Следующий вопрос →';
+
+  if (q.type === 'theory') {
+    const list = document.createElement('div');
+    list.className = 'options-list';
+    const letters = ['А','Б','В','Г'];
+    q.options.forEach((opt, i) => {
+      const item = document.createElement('div');
+      item.className = 'option-item';
+      item.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+      item.addEventListener('click', () => selectTheoryAnswer(i, list));
+      list.appendChild(item);
+    });
+    container.appendChild(list);
+
+    // Restore if revisited (shouldn't happen, but safe)
+    if (state.answers[qi] !== null) {
+      const items = list.querySelectorAll('.option-item');
+      items[state.answers[qi]].classList.add('selected');
+      nextBtn.disabled = false;
+      nextBtn.classList.add('neon-active');
+    }
+  } else {
+    const hint = document.createElement('div');
+    hint.className = 'calc-hint';
+    hint.textContent = '💡 Введите целое числовое значение без дробной части';
+    container.appendChild(hint);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'answer-input-wrap';
+
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.className = 'calc-input';
+    inp.id = 'calc-inp';
+    inp.placeholder = '0';
+    inp.autocomplete = 'off';
+    inp.inputMode = 'numeric';
+
+    if (state.answers[qi] !== null) {
+      inp.value = state.answers[qi];
+      nextBtn.disabled = false;
+      nextBtn.classList.add('neon-active');
+    }
+
+    inp.addEventListener('input', () => {
+      const val = inp.value.trim();
+      const hasVal = val !== '' && !isNaN(parseInt(val));
+      nextBtn.disabled = !hasVal;
+      nextBtn.classList.toggle('neon-active', hasVal);
+      if (hasVal) state.answers[qi] = parseInt(val);
+      else state.answers[qi] = null;
+    });
+
+    const unitLabel = document.createElement('span');
+    unitLabel.className = 'unit-label';
+    unitLabel.textContent = q.unit || '';
+
+    wrap.appendChild(inp);
+    wrap.appendChild(unitLabel);
+    container.appendChild(wrap);
+
+    // Focus without cursor jump
+    requestAnimationFrame(() => {
+  inp.focus();
+  // setSelectionRange не работает для type="number"
+});
+  }
+}
+
+function selectTheoryAnswer(idx, list) {
+  const items = list.querySelectorAll('.option-item');
+  items.forEach(i => i.classList.remove('selected'));
+  items[idx].classList.add('selected');
+  state.answers[state.current] = idx;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = false;
+  nextBtn.classList.add('neon-active');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function nextQuestion() {
+  stopTimer();
+
+  // Save calc answer if not saved yet
+  const q = state.questions[state.current];
+  if (q.type === 'calc') {
+    const inp = document.getElementById('calc-inp');
+    if (inp && inp.value.trim() !== '') {
+      state.answers[state.current] = parseInt(inp.value.trim());
+    }
+  }
+
+  if (state.current >= 9) {
+    calcScore();
+    finishTest(false);
+    return;
+  }
+
+  state.current++;
+  renderQuestion();
+  startTimer();
+}
+
+// ============================================================
+// SCORING
+// ============================================================
+function calcScore() {
+  let score = 0;
+  state.questions.forEach((q, i) => {
+    const ans = state.answers[i];
+    if (ans === null || ans === undefined) return;
+    if (q.type === 'theory' && ans === q.correct) score++;
+    if (q.type === 'calc' && ans === q.correct) score++;
+  });
+  state.score = score;
+}
+
+// ============================================================
+// FINISH
+// ============================================================
+function finishTest(anticheat) {
+  state.finished = true;
+  removeAnticheat();
+
+  // Hide anticheat overlay if shown
+  if (!anticheat) document.getElementById('anticheat-overlay').classList.remove('show');
+
+  showScreen('results');
+
+  document.getElementById('score-display').textContent = `${state.score}/10`;
+  document.getElementById('score-percent').textContent = `${state.score * 10} БАЛЛОВ`;
+  document.getElementById('res-name').textContent = state.name;
+  document.getElementById('res-class').textContent = state.cls;
+  document.getElementById('res-variant').textContent = `Вариант ${state.variant}`;
+  document.getElementById('res-attempt').textContent = `№${state.attempt}`;
+
+  sendResults(anticheat);
+}
+
+// ============================================================
+// SEND RESULTS
+// ============================================================
+async function sendResults(anticheat) {
+  const statusEl = document.getElementById('send-status');
+  statusEl.textContent = 'Отправка результатов...';
+  statusEl.className = 'send-status';
+
+  const payload = {
+    name: state.name,
+    cls: state.cls,
+    variant: state.variant,
+    score: state.score,
+    total: 10,
+    attempt: state.attempt,
+    anticheat: anticheat ? 'Да' : 'Нет',
+    timestamp: new Date().toLocaleString('ru-RU')
+  };
+
+  try {
+    const resp = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    statusEl.textContent = '✓ Результаты отправлены учителю';
+    statusEl.className = 'send-status ok';
+  } catch (e) {
+    statusEl.textContent = '✗ Ошибка отправки. Сообщите учителю результат.';
+    statusEl.className = 'send-status err';
+  }
+}
+</script>
+</body>
+</html>
